@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>태아보험 비교 분석 (2026)</title>
+<style>
+  :root {
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --s1: #2a78d6; /* blue */
+    --s2: #008300; /* green */
+    --s3: #e87ba4; /* magenta */
+    --s4: #eda100; /* yellow */
+    --s5: #1baf7a; /* aqua */
+    --s6: #eb6834; /* orange */
+    --good: #006300;
+    --critical: #d03b3b;
+    --accent: #2a78d6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  body {
+    font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  section.slide {
+    min-height: 100vh;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6vh 8vw;
+    position: relative;
+    border-bottom: 1px solid var(--grid);
+  }
+  .kicker {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  h2 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: -0.01em; margin-bottom: 1.6rem; }
+  h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+  p.lead { font-size: 1.15rem; color: var(--ink-2); max-width: 46rem; }
+  .slide-no {
+    position: absolute; bottom: 1.4rem; right: 2rem;
+    font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .grid { display: grid; gap: 1rem; }
+  .grid.c2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .grid.c3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.3rem 1.4rem;
+  }
+  .card .big {
+    font-size: 2rem; font-weight: 800; letter-spacing: -0.02em;
+  }
+  .card .cap { font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
+  .tag {
+    display: inline-block; font-size: 0.75rem; font-weight: 700;
+    padding: 0.15rem 0.6rem; border-radius: 999px;
+    background: rgba(42,120,214,0.1); color: var(--accent); margin-bottom: 0.6rem;
+  }
+  ul.clean { list-style: none; }
+  ul.clean li { padding-left: 1.3rem; position: relative; margin-bottom: 0.45rem; color: var(--ink-2); }
+  ul.clean li::before { content: "—"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+  table {
+    width: 100%; border-collapse: collapse; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    font-size: 0.92rem;
+  }
+  th, td { padding: 0.7rem 0.9rem; text-align: left; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { background: #f3f2ee; font-weight: 700; font-size: 0.85rem; color: var(--ink-2); }
+  tr:last-child td { border-bottom: none; }
+  td.co { font-weight: 700; white-space: nowrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.45rem; vertical-align: baseline; }
+  /* bar chart (CSS) */
+  .chart { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem 1.6rem; }
+  .chart .title { font-weight: 700; margin-bottom: 0.2rem; }
+  .chart .sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.1rem; }
+  .hbar-row { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: 0.8rem; margin-bottom: 0.65rem; }
+  .hbar-label { font-size: 0.88rem; color: var(--ink-2); text-align: right; }
+  .hbar-track { position: relative; height: 26px; }
+  .hbar-fill {
+    height: 100%; border-radius: 0 4px 4px 0; min-width: 2px;
+    display: flex; align-items: center;
+  }
+  .hbar-val { font-size: 0.82rem; font-weight: 700; margin-left: 0.5rem; color: var(--ink); white-space: nowrap; transform: translateX(100%); position: absolute; right: -0.1rem; }
+  .hbar-track .hbar-val { position: static; transform: none; }
+  .axis-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.6rem; border-top: 1px solid var(--grid); padding-top: 0.5rem; }
+  .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: stretch; }
+  .vs .mid { display: flex; align-items: center; font-weight: 800; color: var(--muted); }
+  ul.clean.check li::before { content: "✓"; color: var(--good); }
+  ul.clean.warn li::before { content: "!"; color: var(--critical); }
+  .foot { font-size: 0.8rem; color: var(--muted); margin-top: 1.4rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .timeline { display: flex; gap: 0; margin: 1.2rem 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  .tl-seg { padding: 0.9rem 1rem; flex: 1; font-size: 0.85rem; }
+  .tl-seg b { display: block; font-size: 0.95rem; margin-bottom: 0.2rem; }
+  .tl-seg small { color: var(--ink-2); }
+  .cover-meta { margin-top: 2.2rem; color: var(--muted); font-size: 0.95rem; }
+  .toc li { margin-bottom: 0.3rem; }
+  @media print {
+    section.slide { min-height: auto; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide" id="s1">
+  <div class="kicker">Insurance Briefing · 2026.07</div>
+  <h1>태아보험 비교 분석</h1>
+  <p class="lead" style="margin-top:1rem">가입 시기 · 필수 특약 · 보험사별 상품 비교 · 만기 설계 · 2026년 제도 변화(5세대 실손)까지, 의사결정에 필요한 핵심만 정리했습니다.</p>
+  <div class="cover-meta">
+    ↓ 스크롤 또는 방향키(↑/↓)로 이동 · 총 9장
+    <ul class="clean toc" style="margin-top:1.2rem; columns:2; max-width:40rem;">
+      <li>왜 필요한가 — 숫자로 보기</li>
+      <li>가입 시기 타임라인</li>
+      <li>필수 특약 구성</li>
+      <li>보험사별 상품 비교</li>
+      <li>30세 만기 vs 100세 만기</li>
+      <li>다이렉트 vs 설계사</li>
+      <li>2026 변수: 5세대 실손</li>
+      <li>결론 · 체크리스트</li>
+    </ul>
+  </div>
+  <div class="slide-no">1 / 9</div>
+</section>
+
+<!-- 2. 왜 필요한가 -->
+<section class="slide" id="s2">
+  <div class="kicker">01 · Why</div>
+  <h2>왜 필요한가 — 숫자로 보는 신생아 리스크</h2>
+  <div class="grid c3">
+    <div class="card">
+      <div class="big" style="color:var(--s1)">6~7%</div>
+      <div class="cap">국내 신생아 NICU(신생아 집중치료실) 입원 경험 비율<br>(자료에 따라 3~5%로 집계되기도 함)</div>
+    </div>
+    <div class="card">
+      <div class="big" style="color:var(--s1)">300~1,500만원</div>
+      <div class="cap">NICU 1회 입원 평균 비용 — 하루 100만원 이상 나오는 사례도 빈번</div>
+    </div>
+    <div class="card">
+      <div class="big" style="color:var(--s1)">2~3%</div>
+      <div class="cap">선천성 질환 진단 비율 — 출생 후에는 해당 질환 보장 가입이 사실상 불가</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem">
+    <h3>핵심 논리</h3>
+    <ul class="clean">
+      <li>태아보험의 본질은 <b>"출생 전에만 가입할 수 있는 보장"</b> — 선천 이상·저체중·주산기 질환은 태어난 뒤에는 보장받을 방법이 없음</li>
+      <li>확률은 낮지만 발생 시 비용이 크고(비대칭 리스크), 보험료는 월 3~8만원대로 헤지 비용이 상대적으로 저렴</li>
+      <li>출생 후에는 어린이보험으로 자동 전환되어 성장기 질병·상해 보장으로 이어짐</li>
+    </ul>
+  </div>
+  <div class="slide-no">2 / 9</div>
+</section>
+
+<!-- 3. 가입 시기 -->
+<section class="slide" id="s3">
+  <div class="kicker">02 · When</div>
+  <h2>가입 시기 — 22주가 마지노선, 12주 이전이 최적</h2>
+  <div class="timeline">
+    <div class="tl-seg" style="background:rgba(0,131,0,0.10)">
+      <b>임신 확인 ~ 12주</b>
+      <small>최적 가입 구간. 1차 기형아 검사 <u>전</u>이라 고지 부담이 가장 적고 인수 조건이 유리</small>
+    </div>
+    <div class="tl-seg" style="background:rgba(237,161,0,0.14)">
+      <b>13 ~ 22주</b>
+      <small>가입 가능. 단, 검사 결과에 따라 특약 제한·조건부 인수 가능성</small>
+    </div>
+    <div class="tl-seg" style="background:rgba(208,59,59,0.10)">
+      <b>22주 이후</b>
+      <small>대부분 보험사에서 핵심 태아특약 가입 불가 (DB손보 등 일부는 22주 이후 인수 여지)</small>
+    </div>
+  </div>
+  <div class="grid c2">
+    <div class="card">
+      <h3>왜 22주인가</h3>
+      <ul class="clean">
+        <li>선천 이상·저체중아·인큐베이터 등 <b>핵심 태아특약</b>이 통상 임신 22주까지만 부가 가능</li>
+        <li>22주가 지나면 어린이보험만 가입 가능 — 태아 시기 고유 리스크는 공백</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>실무 팁</h3>
+      <ul class="clean">
+        <li>기형아 검사·정밀 초음파 <b>이전</b>에 가입하면 고지 이슈 최소화</li>
+        <li>쌍둥이·고위험 산모는 인수 심사가 더 까다로우므로 조기 가입이 특히 중요</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-no">3 / 9</div>
+</section>
+
+<!-- 4. 필수 특약 -->
+<section class="slide" id="s4">
+  <div class="kicker">03 · What</div>
+  <h2>필수 특약 — NICU · 선천이상 · 수술비가 뼈대</h2>
+  <table>
+    <tr><th style="width:11rem">특약</th><th>보장 내용</th><th style="width:9rem">우선순위</th></tr>
+    <tr><td class="co">선천 이상 특약</td><td>선천성 질병·기형 관련 수술비 및 입원비</td><td><b style="color:var(--critical)">필수</b></td></tr>
+    <tr><td class="co">저체중아·인큐베이터</td><td>미숙아 출생 시 인큐베이터(NICU) 치료 비용</td><td><b style="color:var(--critical)">필수</b></td></tr>
+    <tr><td class="co">주산기 질환 특약</td><td>출산 전후(주산기) 발생 질환 입원·치료</td><td><b style="color:var(--critical)">필수</b></td></tr>
+    <tr><td class="co">신생아 질병 입원일당</td><td>NICU 등 입원 시 일당 정액 지급</td><td>권장</td></tr>
+    <tr><td class="co">산모 특약</td><td>임신중독증, 제왕절개 등 산모 위험 보장 (출산 후 소멸)</td><td>선택</td></tr>
+    <tr><td class="co">3대 진단비·수술비</td><td>암·뇌·심장 진단비, 질병 수술비 — 어린이보험 구간의 핵심</td><td>권장 (장기)</td></tr>
+  </table>
+  <div class="card" style="margin-top:1rem">
+    <h3>설계 원칙</h3>
+    <ul class="clean">
+      <li>월 보험료 <b>6~8만원대</b>가 보장 누락 없는 안정적 구간이라는 평가가 일반적 — 5만원 이하 설계는 핵심 담보 누락 여부 확인 필수</li>
+      <li>사은품·브랜드보다 <b>NICU·선천이상·수술비 한도</b>를 먼저 비교할 것</li>
+      <li>산모 특약은 출산 후 소멸하는 소멸성 담보 — 이미 실손이 있다면 중복 여부 검토</li>
+    </ul>
+  </div>
+  <div class="slide-no">4 / 9</div>
+</section>
+
+<!-- 5. 보험사 비교 -->
+<section class="slide" id="s5">
+  <div class="kicker">04 · Who</div>
+  <h2>보험사별 상품 비교 — 5개사 요약</h2>
+  <div class="grid" style="grid-template-columns: 1.4fr 1fr; gap:1.2rem; align-items:start;">
+    <table>
+      <tr><th style="width:9.5rem">보험사 · 상품</th><th>강점</th><th>이런 경우 적합</th></tr>
+      <tr>
+        <td class="co"><span class="dot" style="background:var(--s1)"></span>현대해상<br><small style="font-weight:400;color:var(--muted)">굿앤굿어린이</small></td>
+        <td>2004년 업계 최초 출시, 누적 527만건. 어린이CI·생애주기 종합 보장, NICU 보장 강함. 100세 통합형 강자</td>
+        <td>종합 보장 우선, 시장 검증 중시</td>
+      </tr>
+      <tr>
+        <td class="co"><span class="dot" style="background:var(--s2)"></span>메리츠화재<br><small style="font-weight:400;color:var(--muted)">내맘같은어린이</small></td>
+        <td>3대 진단비 <b>감액 기간 없이 첫해 전액</b> 지급. 30세 만기 단독 설계 저렴, 가성비 평가 1위권</td>
+        <td>보험료 최소화, 30세 만기 선호</td>
+      </tr>
+      <tr>
+        <td class="co"><span class="dot" style="background:var(--s3)"></span>KB손해보험<br><small style="font-weight:400;color:var(--muted)">금쪽같은 자녀보험</small></td>
+        <td>어린이 종합 진단비 한도 큼. 산모·신생아 특약 분리 설계, 발달검사 지원 등 특화 특약</td>
+        <td>가족력 有, 진단비 한도 중시</td>
+      </tr>
+      <tr>
+        <td class="co"><span class="dot" style="background:var(--s4)"></span>삼성화재<br><small style="font-weight:400;color:var(--muted)">New 마이슈퍼스타</small></td>
+        <td>선천이상·저체중·조산 기본 보장 탄탄. 업계 최초 분할지급형 담보. 청구 만족도 최상위</td>
+        <td>안정성·브랜드·청구 편의 중시</td>
+      </tr>
+      <tr>
+        <td class="co"><span class="dot" style="background:var(--s5)"></span>DB손해보험<br><small style="font-weight:400;color:var(--muted)">아이러브플러스 등</small></td>
+        <td>임신 <b>22주 이후</b> 인수 가능성이 상대적으로 높음</td>
+        <td>가입 시기를 놓친 경우 대안</td>
+      </tr>
+    </table>
+    <div class="chart">
+      <div class="title">어린이보험 시장 점유율</div>
+      <div class="sub">2024년 기준, 손해보험협회 · 단위: %</div>
+      <div class="hbar-row"><div class="hbar-label">현대해상</div><div class="hbar-track"><div class="hbar-fill" style="width:81%; background:var(--s1)"><span class="hbar-val">32.6</span></div></div></div>
+      <div class="hbar-row"><div class="hbar-label">메리츠화재</div><div class="hbar-track"><div class="hbar-fill" style="width:53%; background:var(--s2)"><span class="hbar-val">21.2</span></div></div></div>
+      <div class="hbar-row"><div class="hbar-label">KB손보</div><div class="hbar-track"><div class="hbar-fill" style="width:44%; background:var(--s3)"><span class="hbar-val">17.7</span></div></div></div>
+      <div class="hbar-row"><div class="hbar-label">기타</div><div class="hbar-track"><div class="hbar-fill" style="width:71%; background:var(--baseline)"><span class="hbar-val">28.5</span></div></div></div>
+      <div class="axis-note">3사가 시장의 약 71%를 점유. 점유율이 높을수록 인수·청구 데이터와 상품 개정 이력이 풍부한 경향</div>
+    </div>
+  </div>
+  <div class="slide-no">5 / 9</div>
+</section>
+
+<!-- 6. 만기 비교 -->
+<section class="slide" id="s6">
+  <div class="kicker">05 · How Long</div>
+  <h2>30세 만기 vs 100세 만기 — 정답은 혼합</h2>
+  <div class="vs">
+    <div class="card">
+      <div class="tag">30세 만기 (20년납)</div>
+      <div class="big">월 ~5만원</div>
+      <div class="cap">총 납입 약 1,200만원 수준 (설계 예시)</div>
+      <ul class="clean check" style="margin-top:0.8rem">
+        <li>보험료 저렴, 같은 예산으로 보장 한도 크게 설정 가능</li>
+        <li>30세 시점 최신 상품으로 갈아탈 수 있음</li>
+      </ul>
+      <ul class="clean warn" style="margin-top:0.4rem">
+        <li>성인기 이후 보장 공백 — 병력 생기면 재가입 어려움</li>
+      </ul>
+    </div>
+    <div class="mid">VS</div>
+    <div class="card">
+      <div class="tag" style="background:rgba(0,131,0,0.1); color:var(--good)">100세 만기 (20~30년납)</div>
+      <div class="big">월 ~10만원</div>
+      <div class="cap">총 납입 약 2,400만원 수준 (설계 예시)</div>
+      <ul class="clean check" style="margin-top:0.8rem">
+        <li>평생 보장 — 재가입 리스크 원천 차단</li>
+        <li>어릴 때 요율로 성인기 보장 확보 (저렴한 연령 요율 고정)</li>
+      </ul>
+      <ul class="clean warn" style="margin-top:0.4rem">
+        <li>총 납입액 2배 수준, 인플레이션에 따른 보장가치 하락</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem; border-left: 4px solid var(--accent)">
+    <h3>실무 결론 — 혼합 구성이 가장 효율적</h3>
+    <ul class="clean">
+      <li><b>태아특약·입원일당</b>처럼 단기 리스크 담보 → <b>30세 만기</b>로 저렴하게</li>
+      <li><b>암·뇌·심장 진단비, 수술비</b>처럼 평생 필요한 담보 → <b>100세 만기</b>로 길게</li>
+      <li>하나의 증권 안에서 담보별 만기를 다르게 설정하는 방식이 표준 설계로 자리잡음</li>
+    </ul>
+  </div>
+  <div class="slide-no">6 / 9</div>
+</section>
+
+<!-- 7. 다이렉트 vs 설계사 -->
+<section class="slide" id="s7">
+  <div class="kicker">06 · Channel</div>
+  <h2>다이렉트 vs 설계사 — 가격이냐 설계냐</h2>
+  <div class="vs">
+    <div class="card">
+      <div class="tag">다이렉트 (온라인 직접 가입)</div>
+      <ul class="clean check">
+        <li>사업비 절감으로 <b>평균 15~20% 저렴</b></li>
+        <li>가입 과정 간편, 사은품·페이백 이벤트 다수</li>
+      </ul>
+      <ul class="clean warn" style="margin-top:0.4rem">
+        <li>특약 구성·한도를 스스로 판단해야 함</li>
+        <li>고지의무 실수 시 분쟁 리스크를 본인이 부담</li>
+      </ul>
+    </div>
+    <div class="mid">VS</div>
+    <div class="card">
+      <div class="tag" style="background:rgba(0,131,0,0.1); color:var(--good)">설계사 / GA (대면 상담)</div>
+      <ul class="clean check">
+        <li>가족력·상황 반영한 <b>맞춤 설계</b>와 특약 조율</li>
+        <li>인수 거절·조건부 인수 시 대안 제시, 청구 지원</li>
+      </ul>
+      <ul class="clean warn" style="margin-top:0.4rem">
+        <li>수수료 포함으로 보험료 상대적으로 높음</li>
+        <li>설계사 역량 편차 — 불필요 특약 끼워팔기 주의</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem">
+    <h3>추천 전략</h3>
+    <ul class="clean">
+      <li>단일 보험사 견적만 받으면 손해 보는 경우가 많음 — <b>최소 3개사 이상 견적 교차 비교</b>가 기본</li>
+      <li>비교사이트/GA로 여러 견적을 받아 담보 구성을 학습한 뒤, 동일 구성을 다이렉트로 재현 가능한지 확인하는 것이 가성비 최적 경로</li>
+      <li>고위험 임신·가족력이 있다면 인수 협상이 가능한 설계사 채널이 유리</li>
+    </ul>
+  </div>
+  <div class="slide-no">7 / 9</div>
+</section>
+
+<!-- 8. 5세대 실손 -->
+<section class="slide" id="s8">
+  <div class="kicker">07 · 2026 변수</div>
+  <h2>2026 변수 — 5세대 실손, 태아보험 설계가 달라졌다</h2>
+  <div class="grid c3">
+    <div class="card">
+      <div class="big" style="color:var(--s1)">'26.5.6~</div>
+      <div class="cap">신규 태아보험은 5세대 실손 특약만 선택 가능</div>
+    </div>
+    <div class="card">
+      <div class="big" style="color:var(--good)">−22%</div>
+      <div class="cap">4세대 대비 실손 보험료 인하</div>
+    </div>
+    <div class="card">
+      <div class="big" style="color:var(--critical)">50%</div>
+      <div class="cap">비중증 비급여 자기부담률 (30%→50%), 연 한도 1,000만원으로 축소</div>
+    </div>
+  </div>
+  <div class="grid c2" style="margin-top:1rem">
+    <div class="card">
+      <h3>좋아진 것</h3>
+      <ul class="clean check">
+        <li><b>임신·출산 급여 의료비</b> 신규 보장 (산전 검사·분만 관련) — 단, 분만예정일 280일 이전 가입 조건 등 확인 필요</li>
+        <li>발달장애 관련 급여 의료비 보장 편입</li>
+        <li>보험료 부담 완화</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>나빠진 것 → 대응</h3>
+      <ul class="clean warn">
+        <li>도수치료·체외충격파·비급여 주사제 보장 제외</li>
+        <li>아토피·비염·천식 등 비중증 비급여가 누적되는 아이는 실손만으로 부족</li>
+      </ul>
+      <ul class="clean" style="margin-top:0.4rem">
+        <li><b>대응:</b> 정액 진단비·입원일당·수술비를 두텁게 쌓는 것이 5세대 시대 태아보험 설계의 핵심</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-no">8 / 9</div>
+</section>
+
+<!-- 9. 결론 -->
+<section class="slide" id="s9">
+  <div class="kicker">08 · Summary</div>
+  <h2>결론 · 가입 전 체크리스트</h2>
+  <div class="grid c2">
+    <div class="card">
+      <h3>한 장 요약</h3>
+      <ul class="clean">
+        <li><b>시기:</b> 임신 12주 이전 가입이 최적, 22주가 마지노선</li>
+        <li><b>담보:</b> NICU·선천이상·수술비가 뼈대, 월 6~8만원대가 안정 구간</li>
+        <li><b>보험사:</b> 종합보장=현대해상 / 가성비=메리츠 / 진단비 한도=KB / 안정성=삼성화재 / 늦은 가입=DB</li>
+        <li><b>만기:</b> 단기 담보 30세 + 장기 담보 100세 혼합 구성</li>
+        <li><b>채널:</b> 3개사 이상 견적 교차 비교 후 결정</li>
+        <li><b>실손:</b> 5세대 전환으로 정액 담보의 중요성 상승</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>가입 전 확인 7가지</h3>
+      <ul class="clean check">
+        <li>현재 임신 주수 — 22주 이내인가?</li>
+        <li>기형아 검사 전인가? (검사 전 가입이 유리)</li>
+        <li>선천이상·인큐베이터·주산기 특약 포함 여부</li>
+        <li>3대 진단비 감액 기간 유무 (메리츠는 첫해 전액)</li>
+        <li>담보별 만기 혼합 설계 여부</li>
+        <li>고지의무 항목 정확히 작성했는가</li>
+        <li>보험료가 가계 대비 무리 없는 수준인가 (소멸성 기준 월 3~8만원)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">
+    <b>출처</b> ·
+    <a href="https://www.banksalad.com/articles/%ED%83%9C%EC%95%84%EB%B3%B4%ED%97%98-%ED%95%84%EC%9A%94%ED%95%9C%EA%B0%80-%EB%B9%84%EA%B5%90%ED%91%9C-%EA%B0%80%EC%9E%85%EC%8B%9C%EA%B8%B0-%ED%95%84%EC%88%98-%ED%8A%B9%EC%95%BD">뱅크샐러드</a> ·
+    <a href="https://villagebaby.kr/guide/%ED%83%9C%EC%95%84%EB%B3%B4%ED%97%98-%EC%99%84%EC%A0%84%EC%A0%95%EB%A6%AC/">베이비빌리 태아보험 완전정리 2026</a> ·
+    <a href="https://kbthink.com/insurance/trend/prenatal-insurance.html">KB의 생각</a> ·
+    <a href="http://m.ceoscoredaily.com/page/view/2025011615220403499">CEO스코어데일리(점유율)</a> ·
+    <a href="https://www.insjournal.co.kr/news/articleView.html?idxno=10064">보험저널</a> ·
+    <a href="https://www.tossbank.com/articles/gen5-medical-ins">토스뱅크(5세대 실손)</a> ·
+    <a href="https://kbthink.com/insurance/trend/5th-generation.html">KB 5세대 실손</a> ·
+    <a href="https://www.a-ha.io/questions/4ce80eeca22405979ef11f67c0dc47b4">아하(만기 비교)</a>
+    <br>본 자료는 공개 웹 자료 기반 요약이며, 실제 가입 조건·보험료는 보험사 심사와 개별 설계에 따라 달라집니다. (작성일 2026-07-17)
+  </div>
+  <div class="slide-no">9 / 9</div>
+</section>
+
+<script>
+  const slides = [...document.querySelectorAll('section.slide')];
+  let idx = 0;
+  const syncIdx = () => {
+    const y = window.scrollY + window.innerHeight / 2;
+    idx = slides.findIndex(s => y >= s.offsetTop && y < s.offsetTop + s.offsetHeight);
+    if (idx < 0) idx = 0;
+  };
+  window.addEventListener('scroll', syncIdx, { passive: true });
+  document.addEventListener('keydown', e => {
+    if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
+      e.preventDefault(); syncIdx();
+      slides[Math.min(idx + 1, slides.length - 1)].scrollIntoView({ behavior: 'smooth' });
+    } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
+      e.preventDefault(); syncIdx();
+      slides[Math.max(idx - 1, 0)].scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+</script>
+</body>
+</html>
